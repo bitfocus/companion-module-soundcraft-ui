@@ -33,6 +33,7 @@ This module supports variables and feedback for most functions.
 Fader levels, channel names, PAN values and player status are available as variables.
 Some variable types have to be enabled in the module config.
 
-VU meter levels are available as value feedbacks that can be used to write to local variables.
+VU meter levels and fader levels (dB or %) are available as value feedbacks that can be used to write to local variables.
+The fader level feedbacks cover all channels on the master, AUX, FX and matrix buses. They work independently of the variables enabled in the module config.
 
 Boolean feedback is available for MUTE, SOLO, PRE/POST, and more.

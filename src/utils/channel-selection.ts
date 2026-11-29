@@ -1,5 +1,6 @@
 import {
 	type ChannelType,
+	type FadeableChannel,
 	MasterBus,
 	AuxBus,
 	FxBus,
@@ -11,11 +12,18 @@ import {
 	VolumeBus,
 	vuValueToDB,
 } from 'soundcraft-ui-connection'
-import { auditTime, distinctUntilChanged, map, Observable } from 'rxjs'
+import { asyncScheduler, auditTime, distinctUntilChanged, map, Observable, throttleTime } from 'rxjs'
 
 import { type CompanionOptionValues } from '@companion-module/base'
-import type { AuxChannelOpts, FxChannelOpts, MasterChannelOpts, MatrixChannelOpts, VuOpts } from './option-types.js'
-import { optionToChannelType } from './utils.js'
+import type {
+	AuxChannelOpts,
+	FaderLevelOpts,
+	FxChannelOpts,
+	MasterChannelOpts,
+	MatrixChannelOpts,
+	VuOpts,
+} from './option-types.js'
+import { convertLinearValueToPercent, mapInfinityToNumber, optionToChannelType } from './utils.js'
 
 /** Master Channels */
 
@@ -137,6 +145,21 @@ export function getVolumeBusFromOptions(options: CompanionOptionValues, conn: So
 		default:
 			return
 	}
+}
+
+/** Fader levels */
+
+/**
+ * Observable of the fader level in the selected unit: dB (-100..10, where -100 is -∞) or percent (0..100).
+ * Throttled to ~10 updates/sec. The first value is emitted immediately so that a new feedback has its value right away.
+ */
+export function getFaderLevel$(channel: FadeableChannel, options: FaderLevelOpts): Observable<number> {
+	const level$ =
+		options.unit === 'pct'
+			? channel.faderLevel$.pipe(map((linear) => convertLinearValueToPercent(linear)))
+			: channel.faderLevelDB$.pipe(map((db) => mapInfinityToNumber(db)))
+
+	return level$.pipe(throttleTime(100, asyncScheduler, { leading: true, trailing: true }), distinctUntilChanged())
 }
 
 /** VU metering */
