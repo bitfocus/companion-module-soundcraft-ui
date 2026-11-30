@@ -37,7 +37,7 @@
 	"dependencies": {
 		"@companion-module/base": "~2.1.2",
 		"rxjs": "^7.8.2",
-		"soundcraft-ui-connection": "^7.0.2"
+		"soundcraft-ui-connection": "^7.1.0"
 	},
 	"devDependencies": {
 		"@companion-module/tools": "^3.1.0",
