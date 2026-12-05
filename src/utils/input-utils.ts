@@ -218,6 +218,17 @@ export const OPTIONS = {
 		min: 0,
 		max: 100,
 	} satisfies CompanionInputFieldNumber<'value'>,
+	faderLevelUnitDropdown: {
+		type: 'dropdown',
+		label: 'Unit',
+		id: 'unit',
+		choices: [
+			{ id: 'db', label: 'dB (-100 = -∞)' },
+			{ id: 'pct', label: '%' },
+		],
+		default: 'db',
+		disableAutoExpression: true,
+	} satisfies CompanionInputFieldDropdown<'unit'>,
 	prepostDropdown: {
 		type: 'dropdown',
 		label: 'PRE/POST',

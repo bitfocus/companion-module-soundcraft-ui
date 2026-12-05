@@ -1635,10 +1635,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"soundcraft-ui-connection@npm:^7.0.2":
-  version: 7.0.2
-  resolution: "soundcraft-ui-connection@npm:7.0.2"
-  checksum: 10c0/084e68158246e498bcfdc7d10bc2e1fcb0d7039bfc063addbeee35e4ec29ce20af8c543f5a8393a61d0076c36bd1bbc19df7ef3091d3580e21b76fb7adee50b6
+"soundcraft-ui-connection@npm:^7.1.0":
+  version: 7.1.0
+  resolution: "soundcraft-ui-connection@npm:7.1.0"
+  checksum: 10c0/308866aaa85331af3660998e5226faae88f26515287354328d3c2a95cd4fa0b214a080c69f843d11cfcaac19c25e30799f9d2b6a014609c7d3f7e5c6aff0effc
   languageName: node
   linkType: hard
 
@@ -1655,7 +1655,7 @@ __metadata:
     prettier: "npm:^3.8.1"
     rimraf: "npm:^6.1.2"
     rxjs: "npm:^7.8.2"
-    soundcraft-ui-connection: "npm:^7.0.2"
+    soundcraft-ui-connection: "npm:^7.1.0"
     typescript: "npm:~5.9.3"
     typescript-eslint: "npm:^8.56.1"
   languageName: unknown

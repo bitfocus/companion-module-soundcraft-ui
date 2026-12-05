@@ -3,7 +3,7 @@ import {
 	type CompanionFeedbackButtonStyleResult,
 	combineRgb,
 } from '@companion-module/base'
-import { type MuteGroupID, MtkState, PlayerState, SoundcraftUI } from 'soundcraft-ui-connection'
+import { type FadeableChannel, type MuteGroupID, MtkState, PlayerState, SoundcraftUI } from 'soundcraft-ui-connection'
 import { map } from 'rxjs'
 
 import { UiFeedbackStore } from './feedback-store.js'
@@ -11,6 +11,7 @@ import { OPTION_SETS, OPTIONS } from './utils/input-utils.js'
 import {
 	getAuxChannelFromOptions,
 	getAuxChannelId,
+	getFaderLevel$,
 	getFxChannelFromOptions,
 	getFxChannelId,
 	getMasterChannelFromOptions,
@@ -23,6 +24,7 @@ import {
 import { patchDestinations, patchSources } from './utils/patch-parameters.js'
 import type {
 	AuxChannelOpts,
+	FaderLevelOpts,
 	FxChannelOpts,
 	MasterChannelOpts,
 	MatrixChannelOpts,
@@ -51,6 +53,10 @@ export type UiFeedbackSchemas = {
 	automixgroupstate: { type: 'boolean'; options: { group: string } }
 	patchingroutestate: { type: 'boolean'; options: { source: string; destination: string } }
 	vumeter: { type: 'value'; options: VuOpts }
+	faderlevelmasterchannel: { type: 'value'; options: MasterChannelOpts & FaderLevelOpts }
+	faderlevelauxchannel: { type: 'value'; options: AuxChannelOpts & FaderLevelOpts }
+	faderlevelfxchannel: { type: 'value'; options: FxChannelOpts & FaderLevelOpts }
+	faderlevelmatrixchannel: { type: 'value'; options: MatrixChannelOpts & FaderLevelOpts }
 	rawvalue: { type: 'value'; options: { key: string } }
 }
 
@@ -77,6 +83,27 @@ export function GetFeedbacksList(
 	store: UiFeedbackStore,
 	conn: SoundcraftUI,
 ): CompanionFeedbackDefinitions<UiFeedbackSchemas> {
+	/**
+	 * Connect a fader level feedback to its channel and return the current level.
+	 * Falls back to the minimum level (-100 dB or 0 %) as long as no value is known.
+	 */
+	function getFaderLevelState(
+		evt: { id: string; options: FaderLevelOpts },
+		channel: FadeableChannel | undefined,
+		channelId: string,
+	): number {
+		const { unit } = evt.options
+		const fallback = unit === 'pct' ? 0 : -100
+		if (!channel) {
+			// drop a previous subscription, the options might have changed from a valid channel
+			store.unsubscribe(evt.id)
+			return fallback
+		}
+		const streamId = `${channelId}-faderlevel-${unit}`
+		store.ensureSubscription(evt.id, getFaderLevel$(channel, evt.options), streamId)
+		return store.getState<number>(streamId) ?? fallback
+	}
+
 	return {
 		mutemasterchannel: {
 			type: 'boolean',
@@ -514,6 +541,56 @@ export function GetFeedbacksList(
 				const streamId = getVuChannelId(evt.options)
 				store.ensureSubscription(evt.id, getVuValue$(conn, evt.options), streamId)
 				return store.getState<number>(streamId) ?? -80
+			},
+			unsubscribe: (evt) => store.unsubscribe(evt.id),
+		},
+
+		// Fader levels
+		faderlevelmasterchannel: {
+			type: 'value',
+			name: 'Master channel: Fader level',
+			description:
+				'Fader level of a channel on the master bus in dB (−100…10, −100 = −∞) or % (0…100). For matrix outputs (Ui24R), select the AUX master with the same number.',
+			options: [...OPTION_SETS.masterChannel, OPTIONS.faderLevelUnitDropdown],
+			callback: (evt) => {
+				const c = getMasterChannelFromOptions(evt.options, conn)
+				return getFaderLevelState(evt, c, getMasterChannelId(evt.options))
+			},
+			unsubscribe: (evt) => store.unsubscribe(evt.id),
+		},
+
+		faderlevelauxchannel: {
+			type: 'value',
+			name: 'AUX bus channel: Fader level',
+			description: 'Fader level of a channel on an AUX bus in dB (−100…10, −100 = −∞) or % (0…100)',
+			options: [...OPTION_SETS.auxChannel, OPTIONS.faderLevelUnitDropdown],
+			callback: (evt) => {
+				const c = getAuxChannelFromOptions(evt.options, conn)
+				return getFaderLevelState(evt, c, getAuxChannelId(evt.options))
+			},
+			unsubscribe: (evt) => store.unsubscribe(evt.id),
+		},
+
+		faderlevelfxchannel: {
+			type: 'value',
+			name: 'FX bus channel: Fader level',
+			description: 'Fader level of a channel on an FX bus in dB (−100…10, −100 = −∞) or % (0…100)',
+			options: [...OPTION_SETS.fxChannel, OPTIONS.faderLevelUnitDropdown],
+			callback: (evt) => {
+				const c = getFxChannelFromOptions(evt.options, conn)
+				return getFaderLevelState(evt, c, getFxChannelId(evt.options))
+			},
+			unsubscribe: (evt) => store.unsubscribe(evt.id),
+		},
+
+		faderlevelmatrixchannel: {
+			type: 'value',
+			name: 'Matrix bus source: Fader level (Ui24R only)',
+			description: 'Fader level of a source on a matrix bus in dB (−100…10, −100 = −∞) or % (0…100)',
+			options: [...OPTION_SETS.matrixChannel, OPTIONS.faderLevelUnitDropdown],
+			callback: (evt) => {
+				const c = getMatrixChannelFromOptions(evt.options, conn)
+				return getFaderLevelState(evt, c, getMatrixChannelId(evt.options))
 			},
 			unsubscribe: (evt) => store.unsubscribe(evt.id),
 		},
