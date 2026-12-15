@@ -1,3 +1,19 @@
+# 4.2.0 (2026-12-15)
+
+- chore: update module tools ([b7a73b6](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/b7a73b696ce9c0745d0ef9a4485120ec87b789a9))
+- feat: add Ui24R matrix source level actions and feedback ([a5ea37c](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/a5ea37c09667c381e0f95dcaead1bb1d45c8679d))
+- chore: update connection lib to 7.1.0 ([1a5943a](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/1a5943a37a9fa131d96749f4d59a1b35f1851f16))
+- chore: add VU meter gauges to example pages ([0c2d75a](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/0c2d75ad6b5da0f90b81614999303fa84ad32b7e))
+- feat: add fader level value feedbacks ([6ccec8b](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/6ccec8b98b8d5a5f6f2702b8201d7bf40c8393ff))
+
+## Dependency updates
+
+- chore(deps): bump minimatch from 10.1.1 to 10.2.5 ([078c36b](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/078c36b7c583a06b4fe61920c9c2a844c90a35b9))
+- chore(deps): bump @humanfs/node from 0.16.6 to 0.16.8 ([e3db22e](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/e3db22e99110972d163a58a75ce836fece682117))
+- chore(deps): bump colord from 2.9.3 to 2.10.0 (#154) ([f1bb13b](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/f1bb13bef091147220effcdf9e1b7a56d35cc727))
+- chore(deps): bump cross-spawn from 7.0.6 to 7.1.2 (#157) ([4d99b71](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/4d99b711a6ba9c1d02fa843d5109d28991ac949f))
+- chore(deps): bump brace-expansion from 5.0.7 to 5.1.2 (#158) ([f23c7c1](https://github.com/bitfocus/companion-module-soundcraft-ui/commit/f23c7c133835882ab885e35be17e04af72ca59a1))
+
 # 4.1.0 (2026-07-27)
 
 This release adds two interesting features: VU values are available as value feedbacks that can be written to local variables. New actions and feedback allow processing raw commands and state for advanced usecases.
